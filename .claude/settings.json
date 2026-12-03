@@ -8,8 +8,8 @@
     ],
     "ask": [
       "Bash(gh workflow run:*)",
-      "Bash(lifecycle release:*)",
-      "Bash(bin/lifecycle release:*)"
+      "Bash(*lifecycle release *)",
+      "Bash(*lifecycle.cmd release *)"
     ]
   },
   "extraKnownMarketplaces": {

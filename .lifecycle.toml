@@ -13,13 +13,6 @@ number = 13
 
 [gate]
 commands = ["scripts/check.sh"]
-# A new test run alone on a worktree of the base, to prove it fails without the change:
-# {root} is the worktree, {tests} a dotnet test filter (FullyQualifiedName~ClockTests; several
-# tests join with |).
-targeted = "dotnet test {root}/Gengfu.slnx --filter \"{tests}\""
-
-[review]
-allow = ["dotnet format Gengfu.slnx --verify-no-changes --exclude lib --no-restore"]
 
 [review.lenses.person-facing]
 paths = ["src/Gengfu.App/", "README.md", "README.ru.md", "docs/guide.md", "docs/guide.ru.md"]

@@ -1,6 +1,7 @@
 # Releasing Gengfu
 
-How a release is built, published and rolled back, for whoever cuts one. The checklist is
+How a release is built, published and rolled back, for whoever cuts one. A release runs by the
+lifecycle kit's release skill, with Gengfu's specifics in
 [CONTRIBUTING.md § Releasing](../../CONTRIBUTING.md#releasing); this guide is the machinery behind
 it. Why it works this way: [ADR-0006](../adr/0006-self-contained-installer-and-updates.md) for
 the installer and its updates, [ADR-0008](../adr/0008-releases-by-a-dispatched-workflow.md) for
@@ -57,7 +58,8 @@ An installed Gengfu never moves to a lower version, so a bad release is undone b
 
 1. Mark it a pre-release: `gh release edit v<X.Y.Z> --prerelease`. Installed releases that haven't
    taken it skip it from then on, and the Releases page offers the last good Setup again.
-2. Revert the bad change as a hotfix ([CONTRIBUTING.md § Hotfixes](../../CONTRIBUTING.md#hotfixes)),
+2. Revert the bad change as a hotfix, by the lifecycle kit's release skill
+   ([skills/release/SKILL.md](https://github.com/orwir/lifecycle-kit/blob/main/skills/release/SKILL.md)),
    so the next patch version holds only the revert. Every installed copy, the bad one included,
    updates to it.
 

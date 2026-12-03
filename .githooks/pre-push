@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-# Push stage: the same gate CI runs.
-exec "$(git rev-parse --show-toplevel)/scripts/check.sh"

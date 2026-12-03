@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The full quality gate. The pre-push hook and CI both run this file, so they check the same thing.
+# The full quality gate. CI and the lifecycle kit's gate (.lifecycle.toml) both run this file.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
