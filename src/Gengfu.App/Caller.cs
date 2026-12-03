@@ -11,8 +11,8 @@ internal sealed record CallRender(IReadOnlyList<byte[]> Frames, string Plays);
 internal sealed record CallWhisper(bool Heard, string How);
 
 /// <summary>
-/// Makes the calls. The calls the schedule finds due for one spawn time go out as one call, in one
-/// whisper. One that can't is marked not sent at once, so the list never shows it calling, and one
+/// Makes the calls. The calls the schedule finds due for one spawn time and lead go out as one call,
+/// in one whisper. One that can't is marked not sent at once, so the list never shows it calling, and one
 /// nobody heard once it has played. A test call goes out the same way, outside the schedule. Each
 /// call it makes leaves a line in the log: what it played and how it went, or why it didn't go out.
 /// </summary>
@@ -32,10 +32,11 @@ internal sealed class Caller(
 
     /// <summary>
     /// The calls as they go out: those for one spawn time together, in their order, so none waits
-    /// behind another for the same spawn.
+    /// behind another for the same spawn. Events with leads of their own join only those with the
+    /// same lead, which go out at the same moment and can say it in one sentence.
     /// </summary>
     public static IEnumerable<IReadOnlyList<Call>> Joined(IEnumerable<Call> calls) =>
-        calls.GroupBy(call => call.Spawn).Select(together => together.ToList());
+        calls.GroupBy(call => (call.Spawn, call.At)).Select(together => together.ToList());
 
     /// <summary>Makes the calls due now. Call it on every tick, before reading any call's state.</summary>
     public IReadOnlyList<Task> Tick() => [.. Joined(schedule.TakeDue()).Select(SendAsync)];

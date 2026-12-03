@@ -121,6 +121,30 @@ public sealed class MainViewTests(WpfApp wpf)
         });
 
     [Fact]
+    public Task The_calls_heading_names_the_lead_every_call_has_and_none_once_events_leads_differ() =>
+        OnView((session, _, view) =>
+        {
+            view.Refresh();
+            Assert.Equal((Visibility.Visible, "30 s before each spawn"), (view.CallsAhead.Visibility, view.CallsAhead.Text));
+
+            session.AddEvent();
+            session.SetSpawns(1, [TimeSpan.FromMinutes(25)]);
+            session.SetLead(1, TimeSpan.FromMinutes(1));
+            view.Refresh();
+            Assert.Equal(Visibility.Collapsed, view.CallsAhead.Visibility);
+
+            session.SetLead(0, TimeSpan.FromMinutes(1));
+            view.Refresh();
+            Assert.Equal((Visibility.Visible, "60 s before each spawn"), (view.CallsAhead.Visibility, view.CallsAhead.Text));
+
+            // With no calls at all, it says Calls' own.
+            session.SetSpawns(0, []);
+            session.SetSpawns(1, []);
+            view.Refresh();
+            Assert.Equal((Visibility.Visible, "30 s before each spawn"), (view.CallsAhead.Visibility, view.CallsAhead.Text));
+        });
+
+    [Fact]
     public Task With_no_calls_the_list_says_why() =>
         OnView((session, _, view) =>
         {

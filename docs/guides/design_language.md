@@ -91,7 +91,9 @@ by kind, one notes card, and the options a fork turned down, labelled NOT TAKEN.
   first. When the calls don't fit, the card stops above the buttons and its rows scroll,
   keeping the call calling or next second from the top; it moves only when that call changes,
   so a scroll by wheel stays meanwhile. With no calls, secondary body text says why, no events or
-  no spawn times, with a Settings link under it.
+  no spawn times, with a Settings link under it. Beside the card's heading, in caption size, the
+  lead every call has ("30 s before each spawn"); none when events' leads differ, as each row's
+  time says when its call goes out.
 - **Status line:** dot + text, caption size — connected, naming who hears (success);
   connecting, or raising the bot's identity for the server (hollow dot: not yet whispering, and
   nothing to fix); trying again, saying why (hollow caution dot, caution text) and counting
@@ -136,21 +138,22 @@ by kind, one notes card, and the options a fork turned down, labelled NOT TAKEN.
   choices. It ends with the version, in a row as tall as theirs. Under the version, across the
   card, a caption says where updates stand: checking, up to date, downloading, installed, or
   couldn't check; a copy Setup didn't install shows none.
-- **Calls and Events:** Calls holds what every call shares: Call ahead, Voice, and a Test call
-  that plays the first event's call. Events, under it, lists the events whose spawns get calls,
-  one card each, as Windows 11's own settings expanders: closed, the event's name and, under it in
-  caption size, its spawn times and own file, or in caution with a 12 px "!", what is wrong with
-  it; the header is the one tab stop, Space or Enter opens it, and a chevron says which way. Open,
-  under a divider: Name with the bin beside it (an empty name is the jungle, which the placeholder
-  says), Spawn times, Say or the event's sound file, then its own Test call and the switch between
-  words and file. Tab takes the bin last, after the switch, so typing that runs on from the name
-  lands in Spawn times, where a space can't press it. Spawn times are one field, read on Enter or
-  leaving it: game times or whole minutes, written back sorted as 25:00; one it can't read changes
-  nothing, and the calls keep the times from before. Say wraps, so a long Russian call shows
-  whole. Under the
-  events, Add event, and Back to default while the events differ from the built-in ones, the
-  jungle alone at its five times; how the jungle sounds doesn't count, and Back to default keeps
-  it. With no events, a card says no calls go out.
+- **Calls and Events:** Calls holds what the calls share: Call ahead, unless an event has its own,
+  Voice, and a Test call that plays the first event's call. Events, under it, lists the events
+  whose spawns get calls, one card each, as Windows 11's own settings expanders: closed, the
+  event's name and, under it in caption size, its spawn times, own lead ("60 s ahead") and own
+  file, or in caution with a 12 px "!", what is wrong with it; the header is the one tab stop,
+  Space or Enter opens it, and a chevron says which way. Open, under a divider: Name with the bin
+  beside it (an empty name is the jungle, which the placeholder says), Spawn times, Call ahead
+  (first, Calls' own, named: "30 seconds, as in Calls", then the five leads), Say or the event's
+  sound file, then its own Test call and the switch between words and file. Tab takes the bin
+  last, after the switch, so typing that runs on from the name lands in Spawn times, where a space
+  can't press it. Spawn times are one field, read on Enter or leaving it: game times or whole
+  minutes, written back sorted as 25:00; one it can't read changes nothing, and the calls keep the
+  times from before. Say wraps, so a long Russian call shows whole. Under the events, Add event,
+  and Back to default while the events differ from the built-in ones, the jungle alone at its five
+  times on Calls' lead; how the jungle sounds doesn't count, and Back to default keeps it. With no
+  events, a card says no calls go out.
 - **Sound file:** in an event, in place of Say, the file's name with a note icon and Change;
   "Use text instead" goes back to the words.
 - **Hints:** an info bar with an accent "i" (the no-voice hint, under Voice), or a caution bar

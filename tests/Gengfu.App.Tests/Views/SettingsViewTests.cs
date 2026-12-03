@@ -408,6 +408,50 @@ public sealed class SettingsViewTests(WpfApp wpf)
             Assert.Equal("Boss, go go go", session.Settings.Events[1].Text);
         });
 
+    [Fact]
+    public Task An_event_s_own_Call_ahead_picked_by_keyboard_times_its_calls_and_its_first_choice_follows_Calls() =>
+        OnView((session, view) =>
+        {
+            var window = WpfApp.Show(view);
+            try
+            {
+                Click(view.AddEventButton);
+                var added = Rows(view)[1];
+                added.SpawnsBox.Text = "25";
+                added.ApplySpawns();
+                WpfApp.Settle();
+                Assert.Equal("30 seconds, as in Calls", Shown(added.LeadBox));
+
+                added.LeadBox.Focus();
+                foreach (var _ in AppSettings.Leads)
+                {
+                    WpfApp.Press(Key.Down);
+                }
+
+                Assert.Equal(("60 seconds", "New event in one minute"), (Shown(added.LeadBox), added.WordsBox.Text));
+                Assert.Equal(TimeSpan.FromMinutes(1), session.Settings.Events[1].Lead);
+                Assert.Contains(session.Schedule.Calls, call => call.Event == session.Settings.Events[1] && call.At == TimeSpan.FromMinutes(26));
+
+                // A new Calls' lead renames the first choice everywhere and moves only the events that follow it.
+                view.LeadBox.SelectedItem = view.LeadBox.Items.Cast<ComboBoxItem>().Single(item => (TimeSpan)item.Tag == TimeSpan.FromSeconds(45));
+                Assert.Equal(
+                    new[] { ("45 seconds, as in Calls", "45 seconds, as in Calls"), ("45 seconds, as in Calls", "60 seconds") },
+                    Rows(view).Select(row => ((string)((ComboBoxItem)row.LeadBox.Items[0]).Content, Shown(row.LeadBox))));
+
+                for (var press = 0; press < AppSettings.Leads.Count; press++)
+                {
+                    WpfApp.Press(Key.Up);
+                }
+
+                Assert.Equal(("45 seconds, as in Calls", "New event in forty-five seconds"), (Shown(added.LeadBox), added.WordsBox.Text));
+                Assert.Null(session.Settings.Events[1].Lead);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
     [Theory]
     [MemberData(nameof(WpfApp.Scales), MemberType = typeof(WpfApp))]
     public async Task Test_call_and_the_sound_file_keep_their_icon_and_label_on_one_centre(double scale)
@@ -523,6 +567,8 @@ public sealed class SettingsViewTests(WpfApp wpf)
 
     // A bar's icon leads the panel it holds.
     private static FrameworkElement Icon(Border bar) => (FrameworkElement)((Panel)bar.Child).Children[0];
+
+    private static string Shown(ComboBox box) => (string)((ComboBoxItem)box.SelectedItem).Content;
 
     private static List<EventRow> Rows(SettingsView view) => [.. view.EventRows.Children.Cast<EventRow>()];
 

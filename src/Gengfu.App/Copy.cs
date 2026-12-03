@@ -41,7 +41,7 @@ internal static class Copy
 
     /// <summary>
     /// What a closed event says under its name: what is wrong with it, if anything, else its spawn
-    /// times and its own sound file.
+    /// times, its own lead and its own sound file.
     /// </summary>
     /// <param name="problem">Why its call isn't what it was given, from its last render.</param>
     /// <param name="unreadable">Whether spawn times typed for it couldn't be read.</param>
@@ -54,7 +54,7 @@ internal static class Copy
             CallProblem.FileUnreadable => (Format(Strings.FileUnreadableShort, FileName(matchEvent) ?? ""), true),
             CallProblem.FileMissing => (Format(Strings.FileMissingShort, FileName(matchEvent) ?? ""), true),
             _ when matchEvent.Spawns.Count == 0 => (Strings.NoSpawnTimes, false),
-            _ => (string.Join(" · ", matchEvent.Spawns.Select(MatchClock.Format).Append(FileName(matchEvent)).OfType<string>()), false),
+            _ => (string.Join(" · ", matchEvent.Spawns.Select(MatchClock.Format).Append(OwnLead(matchEvent)).Append(FileName(matchEvent)).OfType<string>()), false),
         };
 
     /// <summary>What the bar under an event's sound file says when it can't play: why, and what its calls play instead.</summary>
@@ -100,6 +100,9 @@ internal static class Copy
     /// <summary>A lead as Settings offers it, such as "30 seconds".</summary>
     public static string Lead(TimeSpan lead) => Format(Strings.SecondsCount, lead.TotalSeconds);
 
+    /// <summary>An event's first Call ahead choice, which follows Calls' lead and names it, such as "30 seconds, as in Calls".</summary>
+    public static string SharedLead(TimeSpan lead) => Format(Strings.SharedLead, Lead(lead));
+
     /// <summary>A voice as the list shows it: its name, then its language in that language's own words.</summary>
     public static string VoiceLabel(Voice voice)
     {
@@ -125,6 +128,8 @@ internal static class Copy
     public static string Format(string format, params object[] args) => string.Format(CultureInfo.CurrentCulture, format, args);
 
     private static string? FileName(MatchEvent matchEvent) => matchEvent.SoundFile is { } file ? Path.GetFileName(file) : null;
+
+    private static string? OwnLead(MatchEvent matchEvent) => matchEvent.Lead is { } lead ? Format(Strings.LeadShort, lead.TotalSeconds) : null;
 
     // 1, 21, 31 канал; 2–4, 22–24 канала; 5–20, 25–30 каналов.
     private static string RussianForm(int count) =>

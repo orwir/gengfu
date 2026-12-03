@@ -44,7 +44,7 @@ public sealed class CopyTests
     }
 
     [Fact]
-    public void A_closed_event_shows_its_spawn_times_and_its_file_or_what_is_wrong_with_it()
+    public void A_closed_event_shows_its_spawn_times_its_own_lead_and_its_file_or_what_is_wrong_with_it()
     {
         using var english = new UiCulture("en-US");
         var boss = new MatchEvent { Name = "Boss", Spawns = [TimeSpan.FromMinutes(25), TimeSpan.FromMinutes(15)] };
@@ -52,6 +52,7 @@ public sealed class CopyTests
 
         Assert.Equal(("25:00 · 15:00", false), Copy.EventSummary(boss, CallProblem.None, unreadable: false));
         Assert.Equal(("25:00 · 15:00 · boss.mp3", false), Copy.EventSummary(withFile, CallProblem.None, unreadable: false));
+        Assert.Equal(("25:00 · 15:00 · 60 s ahead · boss.mp3", false), Copy.EventSummary(withFile with { Lead = TimeSpan.FromMinutes(1) }, CallProblem.None, unreadable: false));
         Assert.Equal(("No spawn times yet", false), Copy.EventSummary(boss with { Spawns = [] }, CallProblem.None, unreadable: false));
         // No voice is every event's trouble, so Calls says it, not each event.
         Assert.Equal(("25:00 · 15:00", false), Copy.EventSummary(boss, CallProblem.NoVoice, unreadable: false));

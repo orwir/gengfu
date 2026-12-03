@@ -20,9 +20,10 @@ public enum Theme
 public sealed record Named(ulong Id, string Name);
 
 /// <summary>
-/// Something in the match whose every spawn gets a call. Without a name it is the jungle, named in
-/// the app's language. Its calls say its words in the voice Settings sets, by default its name and
-/// the lead, or play a sound file of its own in their place.
+/// Something in the match whose every spawn gets a call, as long before it as its lead: its own, or
+/// the one the events share. Without a name it is the jungle, named in the app's language. Its calls
+/// say its words in the voice Settings sets, by default its name and the lead, or play a sound file
+/// of its own in their place.
 /// </summary>
 public sealed record MatchEvent
 {
@@ -36,12 +37,24 @@ public sealed record MatchEvent
     [JsonConverter(typeof(SpawnsConverter))]
     public required IReadOnlyList<TimeSpan> Spawns { get; init; }
 
+    /// <summary>
+    /// How long before each spawn its calls go out, one of <see cref="AppSettings.Leads"/>; null
+    /// follows <see cref="AppSettings.Lead"/>. Left out of the file while null, so a file with no
+    /// lead of an event's own reads as it did before there were any.
+    /// </summary>
+    [JsonConverter(typeof(LeadConverter))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TimeSpan? Lead { get; init; }
+
     /// <summary>What its calls say; null says its name and the lead. An empty one says nothing, and the calls play the gong.</summary>
     public string? Text { get; init; }
 
     /// <summary>A sound file its calls play in place of its words; null speaks the words.</summary>
     [JsonConverter(typeof(NotBlankConverter))]
     public string? SoundFile { get; init; }
+
+    /// <summary>Its lead: its own, or else <paramref name="shared"/>, the one the events share.</summary>
+    public TimeSpan LeadOr(TimeSpan shared) => Lead ?? shared;
 
     /// <summary>
     /// Spawn times as typed in Settings: each a game time such as 25:00 or 5:00, or whole minutes
@@ -118,12 +131,13 @@ public sealed class AppSettings : IJsonOnDeserialized
     public IReadOnlyList<MatchEvent> Events { get; set; } = [MatchEvent.Jungle];
 
     /// <summary>
-    /// Whether the events are the built-in GvG preset's: the jungle alone at its spawn times. How it
-    /// sounds doesn't count: its words and sound file stay through Back to default, as Call ahead and
-    /// Voice do, so an old file's text and sound file don't make the events read as changed.
+    /// Whether the events are the built-in GvG preset's: the jungle alone at its spawn times, on the
+    /// shared lead. How it sounds doesn't count: its words and sound file stay through Back to
+    /// default, as Call ahead and Voice do, so an old file's text and sound file don't make the events
+    /// read as changed. A lead of its own does: like its spawn times, it says when it is called.
     /// </summary>
     [JsonIgnore]
-    public bool EventsAreDefault => Events is [{ Name: null } jungle] && jungle.Spawns.SequenceEqual(CallSchedule.GvgSpawns);
+    public bool EventsAreDefault => Events is [{ Name: null, Lead: null } jungle] && jungle.Spawns.SequenceEqual(CallSchedule.GvgSpawns);
 
     // Before 0.3 a call's text and sound file were set once for every event. A file that still has
     // them opens, with them moved into its events, and its next save writes them there.

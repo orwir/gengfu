@@ -61,6 +61,22 @@ public sealed class CallerTests
     }
 
     [Fact]
+    public async Task Calls_for_one_spawn_time_with_leads_that_differ_go_out_apart_even_when_due_on_one_tick()
+    {
+        // A correction to 25:20 lands inside both calls of 25:00: Boss's at 25:45 and the jungle's at 25:30.
+        var boss = new MatchEvent { Name = "Boss", Spawns = [TimeSpan.FromMinutes(25)], Lead = TimeSpan.FromSeconds(45) };
+        _schedule = new CallSchedule(_clock, [MatchEvent.Jungle, boss], CallSchedule.DefaultLead);
+        var caller = NewCaller();
+        _clock.Start();
+        RunTo(TimeSpan.FromSeconds((25 * 60) + 20));
+
+        await Task.WhenAll(caller.Tick());
+
+        Assert.Equal(new[] { new[] { boss }, new[] { MatchEvent.Jungle } }, _rendered);
+        Assert.Equal(2, _whispered.Count);
+    }
+
+    [Fact]
     public async Task A_call_nobody_heard_or_that_couldn_t_go_out_marks_every_event_s_call_in_it_not_sent()
     {
         var boss = new MatchEvent { Name = "Boss", Spawns = [TimeSpan.FromMinutes(25)] };

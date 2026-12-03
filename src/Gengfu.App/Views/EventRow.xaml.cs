@@ -11,7 +11,7 @@ namespace Gengfu.App.Views;
 
 /// <summary>
 /// One event in Settings: closed, its name and spawn times, or what is wrong with it; open, its name,
-/// spawn times, and words or sound file, with its own Test call. Every edit applies at once, but
+/// spawn times, Call ahead, and words or sound file, with its own Test call. Every edit applies at once, but
 /// typed spawn times wait for Enter or leaving the field, since half of one is no time at all.
 /// </summary>
 internal partial class EventRow : UserControl
@@ -50,6 +50,7 @@ internal partial class EventRow : UserControl
         SpawnsBox.Text = MatchEvent.WriteSpawns(matchEvent.Spawns);
         WordsBox.Text = session.WordsOf(matchEvent);
         _showing = false;
+        ShowLeads();
         ShowPlaceholders();
         AutomationProperties.SetName(RemoveButton, Copy.Format(Strings.RemoveEventNamed, Copy.EventName(matchEvent)));
         Refresh(testing: false, nobodyHeard: false);
@@ -115,6 +116,24 @@ internal partial class EventRow : UserControl
             WordsBox.Text = _session.WordsOf(Event);
             _showing = false;
         }
+    }
+
+    /// <summary>
+    /// Lists the leads: first Calls' as it stands now, which the event follows without one of its own,
+    /// then each on offer, with the event's chosen. A closed drop-down keeps showing an item's words
+    /// from when it was chosen, so a new Calls' lead makes the list anew.
+    /// </summary>
+    public void ShowLeads()
+    {
+        _showing = true;
+        List<ComboBoxItem> items =
+        [
+            new() { Content = Copy.SharedLead(_session.Settings.Lead), Tag = null },
+            .. AppSettings.Leads.Select(lead => new ComboBoxItem { Content = Copy.Lead(lead), Tag = lead }),
+        ];
+        LeadBox.ItemsSource = items;
+        LeadBox.SelectedItem = items.Find(item => (TimeSpan?)item.Tag == Event.Lead);
+        _showing = false;
     }
 
     /// <summary>Puts focus in the name with it selected, so typing replaces it, as for a new event.</summary>
@@ -183,6 +202,15 @@ internal partial class EventRow : UserControl
             SpawnsBox.Text = MatchEvent.WriteSpawns(spawns);
             SpawnsBox.CaretIndex = SpawnsBox.Text.Length;
             _showing = false;
+        }
+    }
+
+    private void OnLeadChosen(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_showing && LeadBox.SelectedItem is ComboBoxItem item)
+        {
+            _session.SetLead(Index, (TimeSpan?)item.Tag);
+            ShowWords();
         }
     }
 

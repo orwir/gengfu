@@ -32,7 +32,7 @@ public class AppSettingsTests
     }
 
     [Fact]
-    public void The_events_are_the_default_while_they_are_the_jungle_alone_at_its_times_however_it_sounds()
+    public void The_events_are_the_default_while_they_are_the_jungle_alone_at_its_times_and_the_shared_lead_however_it_sounds()
     {
         var settings = new AppSettings();
         foreach (var events in new IReadOnlyList<MatchEvent>[]
@@ -52,6 +52,7 @@ public class AppSettingsTests
             [MatchEvent.Jungle, MatchEvent.Jungle with { Name = "Boss" }],
             [MatchEvent.Jungle with { Name = "Forest" }],
             [MatchEvent.Jungle with { Spawns = [TimeSpan.FromMinutes(25)] }],
+            [MatchEvent.Jungle with { Lead = TimeSpan.FromSeconds(45) }],
         })
         {
             settings.Events = events;

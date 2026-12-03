@@ -53,21 +53,22 @@ Open Settings with the gear at the bottom right. Every change applies at once an
   channel they are, or tick the channels that should. The lists come from the server once Gengfu
   is connected, and the server has to allow the bot to whisper. Connecting to another server
   clears the choice.
-- **Calls.** *Call ahead* sets how long before each spawn a call goes out: 15 to 60 seconds, 30 by
-  default. *Voice* is any Windows voice, or the gong, for every event; if Windows has no voice for
-  your language, calls strike the gong until you add one, and Settings says how. **Test call**,
-  here or in the main window, whispers the first event's call once, now. If the server says nobody
-  heard it, a note under Test call says why that may be.
+- **Calls.** *Call ahead* sets how long before each spawn a call goes out, for every event without
+  one of its own: 15 to 60 seconds, 30 by default. *Voice* is any Windows voice, or the gong, for
+  every event; if Windows has no voice for your language, calls strike the gong until you add one,
+  and Settings says how. **Test call**, here or in the main window, whispers the first event's call
+  once, now. If the server says nobody heard it, a note under Test call says why that may be.
 - **Events.** The events whose spawns get a call: out of the box, the GvG jungle alone. Open one to
-  change its name, its spawn times and what its calls say: its name and the lead by default, such
-  as "Boss in thirty seconds", or words of your own, or a sound file of its own. Type spawn times
-  as the game shows them or in whole minutes, such as `25:00, 15`; Enter or leaving the field
-  applies them, and a time Gengfu can't read changes nothing, with a note saying which. Each event
-  has its own **Test call**. **Add event** adds one, the bin beside a name removes one, and **Back
-  to default** puts the jungle alone back at its five times, keeping its words or sound file;
-  **Undo** puts back what they took, until you change the events again or leave Settings. Every edit
-  applies at once, mid-match too, and an event you rename or give other times keeps the calls it
-  already made.
+  change its name, its spawn times, its *Call ahead* and what its calls say: its name and the lead
+  by default, such as "Boss in thirty seconds", or words of your own, or a sound file of its own.
+  Type spawn times as the game shows them or in whole minutes, such as `25:00, 15`; Enter or
+  leaving the field applies them, and a time Gengfu can't read changes nothing, with a note saying
+  which. An event's *Call ahead* is the one in Calls until you pick one of its own, which the
+  closed event shows after its spawn times. Each event has its own **Test call**. **Add event**
+  adds one, the bin beside a name removes one, and **Back to default** puts the jungle alone back
+  at its five times on Calls' lead, keeping its words or sound file; **Undo** puts back what they
+  took, until you change the events again or leave Settings. Every edit applies at once, mid-match
+  too, and an event you rename or give other times or another lead keeps the calls it already made.
 - **Language.** English, Russian, or the same as Windows. The events' default words follow it, so a
   voice you chose that can't speak the new language gives way to one that can.
 - **Theme.** Light, dark, or the same as Windows' app mode (Personalization › Colors), following it
@@ -99,12 +100,15 @@ The calls list has every call of the match: the next one with the time left unti
 a call went out, and ✕ *Not sent* when nobody heard it: Gengfu was off the server, nobody was
 chosen to hear the calls, the whisper failed, the server said it reached nobody, or the timer was
 moved past the spawn first. When there are more calls than fit, the list scrolls to keep the next
-one in view. With no events, or none with spawn times, the list says so.
+one in view. With no events, or none with spawn times, the list says so. Beside its heading is the
+lead every call has, such as *30 s before each spawn*; when events' leads differ it is left out,
+as each row's time says when its call goes out.
 
-Calls for the same spawn time go out as one call, so none comes late. Events that say their name
-and the lead say them together, such as "Jungle and Boss in thirty seconds"; events with words or a
-sound file of their own play them in turn in that call, and a sound file they share plays once.
-Their rows show the call together, and when nobody heard it, every one of them says *Not sent*.
+Calls for the same spawn time and lead go out as one call, so none comes late. Events that say
+their name and the lead say them together, such as "Jungle and Boss in thirty seconds"; events with
+words or a sound file of their own play them in turn in that call, and a sound file they share
+plays once. Their rows show the call together, and when nobody heard it, every one of them says
+*Not sent*.
 
 When the server says a call or a Test call reached nobody, the line at the top of the main window
 says so until a call gets through, Gengfu connects anew, or you choose other listeners. The server
@@ -153,13 +157,14 @@ The server password and the bot's identity are not in that file. They sit beside
 ### Events in the file
 
 The file's `events` are the ones Settings › Events shows. Each lists its `spawns` as the game shows
-them, and may have a `name` for the calls list, a `text` its calls say in place of its name and
-the lead, and a `soundFile` they play in place of the words. An event without a name is the jungle.
+them, and may have a `name` for the calls list, a `lead` of its own in seconds (15, 20, 30, 45 or
+60) in place of the file's `lead`, a `text` its calls say in place of its name and the lead, and a
+`soundFile` they play in place of the words. An event without a name is the jungle.
 
 ```json
 "events": [
   { "name": null, "spawns": ["25:00", "20:00", "15:00", "10:00", "05:00"], "text": null, "soundFile": null },
-  { "name": "Boss", "spawns": ["28:00", "18:00"], "text": "Boss soon", "soundFile": null }
+  { "name": "Boss", "spawns": ["28:00", "18:00"], "lead": 60, "text": "Boss soon", "soundFile": null }
 ]
 ```
 

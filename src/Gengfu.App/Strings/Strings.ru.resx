@@ -273,6 +273,12 @@
   <data name="SecondsCount" xml:space="preserve">
     <value>{0} секунд</value>
   </data>
+  <data name="SharedLead" xml:space="preserve">
+    <value>{0}, как в «Объявлениях»</value>
+  </data>
+  <data name="LeadShort" xml:space="preserve">
+    <value>за {0} с</value>
+  </data>
   <data name="Say" xml:space="preserve">
     <value>Текст</value>
   </data>

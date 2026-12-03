@@ -128,6 +128,10 @@
                     </DockPanel>
                 </Border>
 
+                <!-- Its own lead, or Calls' as the first choice says; the default words below name it. -->
+                <TextBlock Style="{StaticResource Label}" Margin="0,12,0,4" Text="{x:Static app:Strings.CallAhead}" />
+                <ComboBox x:Name="LeadBox" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static app:Strings.CallAhead}" SelectionChanged="OnLeadChosen" />
+
                 <StackPanel x:Name="WordsPanel">
                     <TextBlock Style="{StaticResource Label}" Margin="0,12,0,4" Text="{x:Static app:Strings.Say}" />
                     <!-- Long words wrap, so a long Russian call shows whole. -->

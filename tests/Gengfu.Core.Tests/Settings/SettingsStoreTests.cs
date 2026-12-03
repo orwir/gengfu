@@ -38,7 +38,7 @@ public sealed class SettingsStoreTests : IDisposable
             Events =
             [
                 MatchEvent.Jungle with { Text = "Лес через сорок пять секунд" },
-                new MatchEvent { Name = "Босс", Spawns = [TimeSpan.FromMinutes(28), TimeSpan.FromMinutes(12.5)], SoundFile = @"C:\Users\Игрок\Music\босс.mp3" },
+                new MatchEvent { Name = "Босс", Spawns = [TimeSpan.FromMinutes(28), TimeSpan.FromMinutes(12.5)], Lead = TimeSpan.FromMinutes(1), SoundFile = @"C:\Users\Игрок\Music\босс.mp3" },
                 new MatchEvent { Name = "Дуэль", Spawns = [], Text = "" },
             ],
         };
@@ -51,8 +51,8 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal((settings.Server, settings.Nickname, settings.Listeners, settings.Group, settings.Lead, settings.Voice, settings.Language, settings.Theme),
             (loaded.Server, loaded.Nickname, loaded.Listeners, loaded.Group, loaded.Lead, loaded.Voice, loaded.Language, loaded.Theme));
         Assert.Equal(
-            settings.Events.Select(e => (e.Name, e.Text, e.SoundFile, string.Join(" ", e.Spawns))),
-            loaded.Events.Select(e => (e.Name, e.Text, e.SoundFile, string.Join(" ", e.Spawns))));
+            settings.Events.Select(e => (e.Name, e.Text, e.SoundFile, e.Lead, string.Join(" ", e.Spawns))),
+            loaded.Events.Select(e => (e.Name, e.Text, e.SoundFile, e.Lead, string.Join(" ", e.Spawns))));
     }
 
     [Fact]
@@ -172,7 +172,8 @@ public sealed class SettingsStoreTests : IDisposable
             {
               // Our guild's preset.
               "events": [
-                { "name": "Boss", "spawns": ["28:00", "5:30",], "text": "Boss in thirty seconds" },
+                { "name": "Boss", "spawns": ["28:00", "5:30",], "lead": 60, "text": "Boss in thirty seconds" },
+                { "spawns": [], "lead": null },
               ],
               "language": "en",
               "theme": "dark", /* the rest stays as it is */
@@ -181,8 +182,10 @@ public sealed class SettingsStoreTests : IDisposable
 
         var settings = Assert.IsType<SettingsLoad.Loaded>(_store.Load()).Settings;
 
-        var boss = Assert.Single(settings.Events);
-        Assert.Equal(("Boss", "Boss in thirty seconds"), (boss.Name, boss.Text));
+        Assert.Equal(2, settings.Events.Count);
+        var boss = settings.Events[0];
+        Assert.Equal(("Boss", "Boss in thirty seconds", TimeSpan.FromMinutes(1)), (boss.Name, boss.Text, boss.Lead));
+        Assert.Null(settings.Events[1].Lead);
         Assert.Equal([TimeSpan.FromMinutes(28), TimeSpan.FromMinutes(5.5)], boss.Spawns);
         Assert.Equal("en", settings.Language);
         Assert.Equal(Theme.Dark, settings.Theme);
@@ -215,6 +218,8 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData("{\n  \"events\": [{ \"spawns\": \"25:00\" }]\n}", 2, "events[0].spawns")]
     [InlineData("{\n  \"events\": [{ \"name\": \" \", \"spawns\": [] }]\n}", 2, "events[0].name")]
     [InlineData("{\n  \"events\": [{ \"spawns\": [], \"text\": 1 }]\n}", 2, "events[0].text")]
+    [InlineData("{\n  \"events\": [{ \"spawns\": [],\n    \"lead\": 40 }]\n}", 3, "events[0].lead")]
+    [InlineData("{\n  \"events\": [{ \"spawns\": [], \"lead\": \"60\" }]\n}", 2, "events[0].lead")]
     [InlineData("{\n  \"events\": [{ \"spawns\": [], \"soundFile\": \" \" }]\n}", 2, "events[0].soundFile")]
     [InlineData("{\n  \"events\": [{ \"spawns\": [] },\n    { \"spawns\": [], \"colour\": 1 }]\n}", 3, "events[1].colour")]
     [InlineData("{\n  \"events\": [{ \"spawns\": [],\n    \"spawns\": [\"25:00\"] }]\n}", 3, "events[0].spawns")]

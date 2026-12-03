@@ -354,11 +354,19 @@
   </data>
   <data name="CallAhead" xml:space="preserve">
     <value>Call ahead</value>
-    <comment>Settings › Calls: how long before each spawn a call goes out.</comment>
+    <comment>Settings › Calls, and each event in Settings › Events: how long before each spawn a call goes out.</comment>
   </data>
   <data name="SecondsCount" xml:space="preserve">
     <value>{0} seconds</value>
     <comment>A lead on offer: 15, 20, 30, 45 or 60.</comment>
+  </data>
+  <data name="SharedLead" xml:space="preserve">
+    <value>{0}, as in Calls</value>
+    <comment>The first choice of an event's Call ahead in Settings › Events: it follows Calls' Call ahead. {0}: that lead, such as "30 seconds".</comment>
+  </data>
+  <data name="LeadShort" xml:space="preserve">
+    <value>{0} s ahead</value>
+    <comment>Under a closed event's name, after its spawn times, when it has a Call ahead of its own. {0}: the lead in seconds.</comment>
   </data>
   <data name="Say" xml:space="preserve">
     <value>Say</value>

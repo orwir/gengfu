@@ -22,14 +22,14 @@ server, and another transport would plug in without touching it.
 
 1. The clock reads the game time from a monotonic time source.
 2. The call schedule makes a call for every spawn of every event, and marks it due once the clock
-   reaches its game time (spawn plus lead time) while the spawn is still ahead; the App asks it
-   for due calls on every tick.
+   reaches its game time (spawn plus its event's lead, or the one events share) while the spawn is
+   still ahead; the App asks it for due calls on every tick.
 3. The App renders each event's call when Gengfu starts and whenever it changes, and keeps it: the
    event's words, by default its name and the lead, in the voice Settings sets, or a sound file of
    its own. Words go through a Windows voice, or an audio file is read, to 48 kHz stereo, then to
-   20 ms Opus frames ([Call audio](#call-audio)). Calls for one spawn time go out as one call,
-   rendered ahead the same way, so none waits behind another: the events that say their name and
-   the lead say them in one sentence, "Jungle and Boss in thirty seconds", in the place of the
+   20 ms Opus frames ([Call audio](#call-audio)). Calls for one spawn time and lead go out as one
+   call, rendered ahead the same way, so none waits behind another: the events that say their name
+   and the lead say them in one sentence, "Jungle and Boss in thirty seconds", in the place of the
    first of them, and the rest play their own words or files, all in the events' order. Each call
    asks for its sound again, and gets the kept one unless a voice was added to Windows meanwhile.
 4. TeamSpeak sends the frames in real time as a whisper to the chosen listeners — a server group
@@ -54,12 +54,12 @@ server, and another transport would plug in without touching it.
 - `Session` is one running Gengfu: the settings and their file, the clock and its schedule, the
   calls' sound, the TeamSpeak connection, which it starts when a server is saved, and its updates.
   Settings edits the events through it, mid-match too. An edit tells the schedule which event each
-  new one was, so an event renamed or given other times keeps its calls, made stays made; an edit
-  of the file can't, so there a call is the one of an event of the same name at the same spawn.
-  Back to default puts the jungle alone back at its spawn times, keeping its words and sound file,
-  so the text and sound file an old file moved into it don't count as a change. It keeps the
-  events a Remove or Back to default took, for Undo, until the events change again or Settings
-  closes.
+  new one was, so an event renamed or given other times or another lead keeps its calls, made
+  stays made; an edit of the file can't, so there a call is the one of an event of the same name
+  at the same spawn. Back to default puts the jungle alone back at its spawn times on the shared
+  lead, keeping its words and sound file, so the text and sound file an old file moved into it
+  don't count as a change. It keeps the events a Remove or Back to default took, for Undo, until
+  the events change again or Settings closes.
   `Caller` makes its calls and test calls, and `StatusLine` puts the connection into the status
   line's words. When the server says a call reached nobody, `Session` keeps that for the status line
   and Settings until a whisper gets through, the connection is new, or other listeners are chosen.
@@ -117,7 +117,8 @@ A call fires once while the clock is between its game time and its spawn, and sh
 for 3 s: on time as the clock counts down, or late when a correction lands the clock in that
 window, since a late call still helps. After the spawn it never fires — the mob is already farmed
 — and shows as not sent, as does a call that couldn't go out or that nobody heard. A correction
-back above its game time re-arms it; a changed lead moves every call but never makes one twice.
+back above its game time re-arms it; a changed lead moves every call on it but never makes one
+twice.
 
 ## Call audio
 
@@ -222,11 +223,12 @@ identity in it is the bot's, so that run makes do with a new one and saves no se
 | --- | --- |
 | Server address, bot nickname, server password | none, "Gengfu", none |
 | Who hears the calls | a server group, none chosen; or chosen channels. Cleared once Gengfu reaches another server, where the same ids name other groups or channels. In the file, `"listenersServer"` names their server by its unique id, or, in a file from before 0.4, by the address Gengfu reaches it at |
-| Call ahead | 30 s; 15, 20, 30, 45 or 60 |
+| Call ahead | 30 s; 15, 20, 30, 45 or 60, for every event without a lead of its own |
 | Voice | the first voice in the app's language, Windows' default first; any voice or the gong may be chosen; it speaks every event's words. A language chosen in Settings drops a chosen voice that can't speak it |
 | Language | the same as Windows: Russian on a Russian Windows, else English |
 | Theme | the same as Windows' app mode (Personalization › Colors), following it when it switches; or light or dark. In the file, `"theme"` is `null`, `"light"` or `"dark"` |
-| Events | the GvG jungle at 25:00, 20:00, 15:00, 10:00 and 05:00, set in Settings › Events or the file. Each event has its spawns, and may have a name, words and a sound file of its own; without a name it is the jungle, named in the app's language |
+| Events | the GvG jungle at 25:00, 20:00, 15:00, 10:00 and 05:00, set in Settings › Events or the file. Each event has its spawns, and may have a name, a lead, words and a sound file of its own; without a name it is the jungle, named in the app's language |
+| An event's lead | none: it follows Call ahead. One of its own is one of the same five, `"lead"` in the event, left out of the file while it has none |
 | An event's words | its name and the lead, such as "Boss in thirty seconds"; they follow the name, the lead and the language until edited. Empty, its calls play the gong |
 | An event's sound file | none: its words are spoken. One that can't play gives way to the words |
 

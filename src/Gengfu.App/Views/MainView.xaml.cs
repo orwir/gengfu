@@ -60,6 +60,18 @@ internal partial class MainView : UserControl
     /// <summary>Whether the update notice shows: a version is ready, and the clock is stopped, so a match is never interrupted.</summary>
     internal static bool ShowsUpdate(UpdateState update, ClockState clock) => update is UpdateState.Ready && clock != ClockState.Running;
 
+    /// <summary>
+    /// The lead beside the calls' heading: the one every call has, or Calls' while there are none;
+    /// null when events have leads that differ, as each row's time then says when its call goes out.
+    /// </summary>
+    internal static TimeSpan? OneLead(CallSchedule schedule) =>
+        schedule.Calls.Select(call => call.At - call.Spawn).Distinct().ToList() switch
+        {
+            [] => schedule.Lead,
+            [var lead] => lead,
+            _ => null,
+        };
+
     /// <summary>The call the list keeps in view: the one calling, else the next, else the last once all are behind.</summary>
     internal static int InFocus(IReadOnlyList<CallState> states)
     {
@@ -156,7 +168,9 @@ internal partial class MainView : UserControl
     private void ShowCalls()
     {
         var schedule = _session.Schedule;
-        CallsAhead.Text = Copy.Format(Strings.CallsAhead, schedule.Lead.TotalSeconds);
+        var lead = OneLead(schedule);
+        CallsAhead.Text = lead is { } every ? Copy.Format(Strings.CallsAhead, every.TotalSeconds) : "";
+        CallsAhead.Visibility = lead is null ? Visibility.Collapsed : Visibility.Visible;
         if (!ReferenceEquals(_shown, schedule.Calls))
         {
             _shown = schedule.Calls;

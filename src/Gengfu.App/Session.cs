@@ -336,7 +336,20 @@ internal sealed class Session : IAsyncDisposable
 
     /// <summary>Takes the typed words. The default words are kept as "the default", so they follow the name, the lead and the language.</summary>
     public void SetWords(int index, string words) =>
-        EditEvent(index, matchEvent => matchEvent with { Text = words == Copy.DefaultWords(matchEvent, Settings.Lead, Language) ? null : words });
+        EditEvent(index, matchEvent => matchEvent with
+        {
+            Text = words == Copy.DefaultWords(matchEvent, matchEvent.LeadOr(Settings.Lead), Language) ? null : words,
+        });
+
+    /// <summary>
+    /// Gives the event a lead of its own, or with null gives it back to Call ahead's. Its calls move
+    /// at once, a call already made staying made, and its default words name the lead.
+    /// </summary>
+    public void SetLead(int index, TimeSpan? lead)
+    {
+        EditEvent(index, matchEvent => matchEvent with { Lead = lead });
+        SoundChanged();
+    }
 
     /// <summary>Gives the event a sound file of its own; null gives it its words back.</summary>
     public void SetSoundFile(int index, string? file)
@@ -364,8 +377,8 @@ internal sealed class Session : IAsyncDisposable
     }
 
     /// <summary>
-    /// Puts the built-in GvG preset back at once, the jungle alone at its spawn times, keeping how the
-    /// jungle sounds: its words and sound file. Undo puts the events back.
+    /// Puts the built-in GvG preset back at once, the jungle alone at its spawn times on Call ahead's
+    /// lead, keeping how the jungle sounds: its words and sound file. Undo puts the events back.
     /// </summary>
     public void ResetEvents()
     {
@@ -604,7 +617,7 @@ internal sealed class Session : IAsyncDisposable
     internal static MatchEvent? TestedEvent(IReadOnlyList<MatchEvent> events, MatchEvent? pressed) => pressed ?? events.FirstOrDefault();
 
     internal static string WordsOf(AppSettings settings, MatchEvent matchEvent, CultureInfo language) =>
-        matchEvent.Text ?? Copy.DefaultWords(matchEvent, settings.Lead, language);
+        matchEvent.Text ?? Copy.DefaultWords(matchEvent, matchEvent.LeadOr(settings.Lead), language);
 
     /// <summary>
     /// What a call of <paramref name="matchEvent"/> plays: its sound file, which gives way to its
@@ -620,7 +633,8 @@ internal sealed class Session : IAsyncDisposable
     /// What one call of <paramref name="events"/>, at one spawn time, plays, part by part. Those that
     /// say their name and the lead say them in one sentence, "Jungle and Boss in thirty seconds", in
     /// the place of the first of them; the rest play their own words or sound file, in their order.
-    /// A part two of them share plays once.
+    /// A part two of them share plays once. The events share a lead, as <see cref="Caller.Joined"/>
+    /// puts them together, so the sentence names the first one's.
     /// </summary>
     internal static IReadOnlyList<CallSound> SoundsOf(AppSettings settings, IReadOnlyList<MatchEvent> events, CultureInfo language)
     {
@@ -629,7 +643,7 @@ internal sealed class Session : IAsyncDisposable
         [
             .. events
                 .Select(matchEvent => SaysItsName(matchEvent)
-                    ? Spoken(settings, Copy.DefaultWords(named, settings.Lead, language))
+                    ? Spoken(settings, Copy.DefaultWords(named, named[0].LeadOr(settings.Lead), language))
                     : SoundOf(settings, matchEvent, language))
                 .Distinct(),
         ];

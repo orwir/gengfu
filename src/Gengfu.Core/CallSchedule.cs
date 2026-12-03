@@ -23,8 +23,9 @@ public enum CallState
 public sealed record Call(int Index, MatchEvent Event, TimeSpan Spawn, TimeSpan At);
 
 /// <summary>
-/// Knows when each call fires: at its spawn plus the lead time, in game time, so a correction to the
-/// clock moves every call still ahead. Every spawn of every event gets a call, soonest first. A call
+/// Knows when each call fires: at its spawn plus its event's lead, its own or the shared one, in game
+/// time, so a correction to the clock moves every call still ahead. Every spawn of every event gets
+/// a call, soonest first. A call
 /// fires once while the clock is between its time and its spawn: late if a correction lands the
 /// clock there, since a late call still helps, but never after the spawn, when the mob is already
 /// farmed. A correction back above its time re-arms it. A call whose spawn passed without it shows
@@ -48,22 +49,26 @@ public sealed class CallSchedule
     public static TimeSpan CallingFor { get; } = TimeSpan.FromSeconds(3);
 
     private readonly MatchClock _clock;
+    private IReadOnlyList<MatchEvent> _events;
     private Fired?[] _fired;
     private bool[] _notSent;
 
     /// <summary>
-    /// The lead must be longer than the app's tick: a call can fire only while the clock is between
-    /// its time and its spawn. Validate it where it is read from settings.
+    /// Every lead must be longer than the app's tick: a call can fire only while the clock is between
+    /// its time and its spawn. Validate them where they are read from settings.
     /// </summary>
+    /// <param name="lead">The lead of every event without one of its own.</param>
     public CallSchedule(MatchClock clock, IReadOnlyList<MatchEvent> events, TimeSpan lead)
     {
         _clock = clock;
+        _events = events;
         Lead = lead;
         Calls = CallsOf(events, lead);
         _fired = new Fired?[Calls.Count];
         _notSent = new bool[Calls.Count];
     }
 
+    /// <summary>The lead of every event without one of its own.</summary>
     public TimeSpan Lead { get; private set; }
 
     /// <summary>The clock the calls are timed on.</summary>
@@ -113,11 +118,14 @@ public sealed class CallSchedule
         }
     }
 
-    /// <summary>Moves every call to its spawn plus the new lead. A call already made stays made.</summary>
+    /// <summary>
+    /// Moves the calls of every event without a lead of its own to their spawn plus the new lead,
+    /// which may put them in another order. A call already made stays made.
+    /// </summary>
     public void ChangeLead(TimeSpan lead)
     {
         Lead = lead;
-        Calls = [.. Calls.Select(call => call with { At = call.Spawn + lead })];
+        ChangeEvents(_events, _events);
     }
 
     /// <summary>
@@ -130,6 +138,7 @@ public sealed class CallSchedule
     public void ChangeEvents(IReadOnlyList<MatchEvent> events, IReadOnlyList<MatchEvent?>? was = null)
     {
         var (calls, fired, notSent) = (Calls, _fired, _notSent);
+        _events = events;
         Calls = CallsOf(events, Lead);
         _fired = new Fired?[Calls.Count];
         _notSent = new bool[Calls.Count];
@@ -179,13 +188,16 @@ public sealed class CallSchedule
     // Across a change of events, a call is the one of an event of the same name at the same spawn.
     private static bool SameCall(Call one, Call other) => one.Spawn == other.Spawn && one.Event.Name == other.Event.Name;
 
-    // Soonest first as the clock counts down; at the same spawn, the events keep their order.
+    // Soonest first as the clock counts down, by when each goes out, then by its spawn, so of calls
+    // going out at once the sooner spawn's, the more pressing, goes first; at one time and spawn,
+    // the events keep their order. With one lead for all, that is the spawns' order.
     private static IReadOnlyList<Call> CallsOf(IReadOnlyList<MatchEvent> events, TimeSpan lead) =>
     [
         .. events
-            .SelectMany(matchEvent => matchEvent.Spawns.Select(spawn => (Event: matchEvent, Spawn: spawn)))
-            .OrderByDescending(call => call.Spawn)
-            .Select((call, index) => new Call(index, call.Event, call.Spawn, call.Spawn + lead)),
+            .SelectMany(matchEvent => matchEvent.Spawns.Select(spawn => (Event: matchEvent, Spawn: spawn, At: spawn + matchEvent.LeadOr(lead))))
+            .OrderByDescending(call => call.At)
+            .ThenByDescending(call => call.Spawn)
+            .Select((call, index) => new Call(index, call.Event, call.Spawn, call.At)),
     ];
 
     // A made call re-arms once the clock is back above its time and above the time it fired at, so

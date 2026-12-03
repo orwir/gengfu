@@ -5,6 +5,10 @@ style rules: [project_kickstart.md § CHANGELOG style](https://github.com/orwir/
 
 ## [Unreleased]
 
+### Added
+
+- An event can have its own Call ahead in Settings › Events; without one it follows Calls' (#74)
+
 ## [0.4.0] - 2026-11-12
 
 ### Fixed

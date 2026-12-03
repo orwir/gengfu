@@ -53,6 +53,28 @@ public sealed partial class SessionTests : IAsyncLifetime
     }
 
     [Fact]
+    public void An_event_with_a_lead_of_its_own_says_it_and_keeps_it_when_Call_ahead_changes()
+    {
+        _session.AddEvent();
+        _session.RenameEvent(1, "Boss");
+
+        _session.SetLead(1, TimeSpan.FromMinutes(1));
+        Assert.Equal("Boss in one minute", _session.WordsOf(_session.Settings.Events[1]));
+        Assert.Equal("Jungle in thirty seconds", _session.WordsOf(_session.Settings.Events[0]));
+
+        // Typing its default back keeps it the default, which follows its own lead.
+        _session.SetWords(1, "Boss in one minute");
+        Assert.Null(_session.Settings.Events[1].Text);
+
+        _session.ChangeLead(TimeSpan.FromSeconds(45));
+        Assert.Equal("Boss in one minute", _session.WordsOf(_session.Settings.Events[1]));
+        Assert.Equal("Jungle in forty-five seconds", _session.WordsOf(_session.Settings.Events[0]));
+
+        _session.SetLead(1, null);
+        Assert.Equal("Boss in forty-five seconds", _session.WordsOf(_session.Settings.Events[1]));
+    }
+
+    [Fact]
     public void A_named_event_without_words_of_its_own_says_its_own_name_never_the_jungle_s()
     {
         _session.AddEvent();
@@ -73,7 +95,7 @@ public sealed partial class SessionTests : IAsyncLifetime
     }
 
     [Fact]
-    public void An_event_renamed_or_given_other_times_mid_match_keeps_its_calls_so_none_goes_out_twice()
+    public void An_event_renamed_or_given_other_times_or_lead_mid_match_keeps_its_calls_so_none_goes_out_twice()
     {
         _session.Clock.Start();
         // 25:29, in the first call's window.
@@ -83,6 +105,7 @@ public sealed partial class SessionTests : IAsyncLifetime
         _session.RenameEvent(0, "Forest");
         _session.SetSpawns(0, [TimeSpan.FromMinutes(25), TimeSpan.FromMinutes(17)]);
         _session.SetWords(0, "Forest, go go go");
+        _session.SetLead(0, TimeSpan.FromSeconds(45));
 
         Assert.Empty(_session.Schedule.TakeDue());
         Assert.Equal(CallState.Calling, _session.Schedule.StateOf(_session.Schedule.Calls[0]));
@@ -159,17 +182,22 @@ public sealed partial class SessionTests : IAsyncLifetime
     }
 
     [Fact]
-    public void Back_to_default_keeps_how_the_jungle_sounds_and_a_jungle_made_anew_says_its_default_words()
+    public void Back_to_default_keeps_how_the_jungle_sounds_not_when_and_a_jungle_made_anew_says_its_default_words()
     {
         _session.SetWords(0, "Jungle, go go go");
         _session.SetSoundFile(0, @"C:\Sounds\jungle.mp3");
         _session.SetSpawns(0, [TimeSpan.FromMinutes(25)]);
+        _session.SetLead(0, TimeSpan.FromSeconds(45));
         _session.AddEvent();
 
         _session.ResetEvents();
         var jungle = Assert.Single(_session.Settings.Events);
-        Assert.Equal((null, "Jungle, go go go", @"C:\Sounds\jungle.mp3"), (jungle.Name, jungle.Text, jungle.SoundFile));
+        Assert.Equal((null, "Jungle, go go go", @"C:\Sounds\jungle.mp3", (TimeSpan?)null), (jungle.Name, jungle.Text, jungle.SoundFile, jungle.Lead));
         Assert.Equal(CallSchedule.GvgSpawns, jungle.Spawns);
+        Assert.True(_session.Settings.EventsAreDefault);
+
+        _session.UndoEvents();
+        Assert.Equal(TimeSpan.FromSeconds(45), _session.Settings.Events[0].Lead);
 
         _session.RemoveEvent(0);
         _session.ResetEvents();
@@ -466,6 +494,11 @@ public sealed partial class SessionTests : IAsyncLifetime
         // A part two events share plays once: the same words, or the gong in place of any.
         Assert.Equal(new[] { new CallSound.Speech("Boss soon", "zira") }, Session.SoundsOf(settings, [bossSoon, supply with { Text = "Boss soon" }], English));
         Assert.Equal(new[] { new CallSound.Speech("Лес и Босс через тридцать секунд", "zira") }, Session.SoundsOf(settings, [MatchEvent.Jungle, boss with { Name = "Босс" }], CultureInfo.GetCultureInfo("ru-RU")));
+        // Events called together share a lead, their own one too, and the sentence names it.
+        var minute = TimeSpan.FromMinutes(1);
+        Assert.Equal(
+            new[] { new CallSound.Speech("Boss and Supply in one minute", "zira") },
+            Session.SoundsOf(settings, [boss with { Lead = minute }, supply with { Lead = minute }], English));
 
         settings.Voice = AppSettings.Gong;
         Assert.Equal(new[] { new CallSound.Gong() }, Session.SoundsOf(settings, [MatchEvent.Jungle, bossSoon, supply], English));

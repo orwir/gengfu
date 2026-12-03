@@ -20,10 +20,10 @@ public sealed class EventRowTests(WpfApp wpf)
             Assert.Equal(("Jungle", "25:00 · 20:00 · 15:00 · 10:00 · 05:00", Visibility.Collapsed), (row.Title.Text, row.Summary.Text, row.SummaryMark.Visibility));
             Assert.False(row.IsOpen);
 
-            // Tab follows the tree: the name, the times, the words or the file's Change, Test call, the
-            // switch, then the bin, which sits beside the name.
+            // Tab follows the tree: the name, the times, Call ahead, the words or the file's Change, Test
+            // call, the switch, then the bin, which sits beside the name.
             var tabOrder = Controls((DependencyObject)row.Row.Content).Where(control => control.Focusable).Select(control => control.Name);
-            Assert.Equal(["NameBox", "SpawnsBox", "WordsBox", "ChangeFile", "TestButton", "SoundSwitch", "RemoveButton"], tabOrder);
+            Assert.Equal(["NameBox", "SpawnsBox", "LeadBox", "WordsBox", "ChangeFile", "TestButton", "SoundSwitch", "RemoveButton"], tabOrder);
             Assert.Equal(("Jungle", "25:00, 20:00, 15:00, 10:00, 05:00", "Jungle in thirty seconds"), (row.NameBox.Text, row.SpawnsBox.Text, row.WordsBox.Text));
         });
 

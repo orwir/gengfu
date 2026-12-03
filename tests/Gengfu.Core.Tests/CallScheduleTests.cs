@@ -354,14 +354,69 @@ public class CallScheduleTests
     }
 
     [Fact]
-    public void A_new_lead_moves_every_call()
+    public void An_event_s_own_lead_times_its_calls_a_new_shared_lead_moves_only_the_rest_and_at_one_time_the_sooner_spawn_goes_first()
     {
-        _schedule.ChangeLead(TimeSpan.FromSeconds(45));
+        var boss = new MatchEvent { Name = "Boss", Spawns = [TimeSpan.FromMinutes(25), TimeSpan.FromMinutes(15)], Lead = TimeSpan.FromMinutes(1) };
+        var schedule = new CallSchedule(_clock, [MatchEvent.Jungle, boss], CallSchedule.DefaultLead);
 
-        Assert.Equal(TimeSpan.FromSeconds(45), _schedule.Lead);
+        // Soonest first by when each call goes out, so Boss's 15:00 comes before the jungle's.
         Assert.Equal(
-            new[] { "25:45", "20:45", "15:45", "10:45", "05:45" },
-            _schedule.Calls.Select(call => MatchClock.Format(call.At)));
+            new[] { "26:00 Boss", "25:30 ", "20:30 ", "16:00 Boss", "15:30 ", "10:30 ", "05:30 " },
+            schedule.Calls.Select(call => MatchClock.Format(call.At) + " " + call.Event.Name));
+
+        schedule.ChangeLead(TimeSpan.FromSeconds(45));
+
+        Assert.Equal(
+            new[] { "26:00 Boss", "25:45 ", "20:45 ", "16:00 Boss", "15:45 ", "10:45 ", "05:45 " },
+            schedule.Calls.Select(call => MatchClock.Format(call.At) + " " + call.Event.Name));
+        Assert.Equal(Enumerable.Range(0, 7), schedule.Calls.Select(call => call.Index));
+
+        // Of two calls going out at 26:00, the one for the sooner spawn comes first, whatever the events' order.
+        var early = new MatchEvent { Name = "Early", Spawns = [TimeSpan.FromSeconds((25 * 60) + 15)] };
+        schedule.ChangeEvents([MatchEvent.Jungle, boss, early]);
+        Assert.Equal(
+            new[] { "26:00 25:15 Early", "26:00 25:00 Boss" },
+            schedule.Calls.Take(2).Select(call => $"{MatchClock.Format(call.At)} {MatchClock.Format(call.Spawn)} {call.Event.Name}"));
+    }
+
+    [Fact]
+    public void A_whole_match_with_leads_of_their_own_makes_each_call_once_at_its_time_in_the_list_s_order()
+    {
+        var boss = new MatchEvent { Name = "Boss", Spawns = [TimeSpan.FromMinutes(25), TimeSpan.FromMinutes(15)], Lead = TimeSpan.FromMinutes(1) };
+        var supply = new MatchEvent { Name = "Supply", Spawns = [TimeSpan.FromMinutes(20, 20)], Lead = TimeSpan.FromSeconds(15) };
+        var schedule = new CallSchedule(_clock, [MatchEvent.Jungle, boss, supply], CallSchedule.DefaultLead);
+        var tick = TimeSpan.FromMilliseconds(97);
+        var made = new List<(Call Call, TimeSpan GameTime)>();
+
+        _clock.Start();
+        while (_clock.State == ClockState.Running)
+        {
+            made.AddRange(schedule.TakeDue().Select(call => (call, _clock.GameTime)));
+            _time.Advance(tick);
+        }
+
+        Assert.Equal(schedule.Calls, made.Select(m => m.Call));
+        Assert.All(made, m => Assert.InRange(m.Call.At - m.GameTime, TimeSpan.Zero, tick));
+    }
+
+    [Fact]
+    public void A_new_shared_lead_that_reorders_the_calls_keeps_each_call_s_state_and_makes_a_passed_one_at_once()
+    {
+        var boss = new MatchEvent { Name = "Boss", Spawns = [TimeSpan.FromMinutes(25)], Lead = TimeSpan.FromSeconds(45) };
+        var schedule = new CallSchedule(_clock, [MatchEvent.Jungle, boss], CallSchedule.DefaultLead);
+        _clock.Start();
+        RunTo(TimeSpan.FromMinutes(25, 45));
+        Assert.Equal(boss, Assert.Single(schedule.TakeDue()).Event);
+        RunTo(TimeSpan.FromMinutes(25, 40));
+
+        // The jungle's 25:00 call moves to 26:00, above Boss's 25:45 and above the clock: it goes
+        // out now, late, and Boss's made call stays made in its new place.
+        schedule.ChangeLead(TimeSpan.FromMinutes(1));
+
+        Assert.Equal(new[] { "26:00 ", "25:45 Boss" }, schedule.Calls.Take(2).Select(call => MatchClock.Format(call.At) + " " + call.Event.Name));
+        Assert.Equal(CallState.Called, schedule.StateOf(schedule.Calls[1]));
+        Assert.Equal(new[] { schedule.Calls[0] }, schedule.TakeDue());
+        Assert.Empty(schedule.TakeDue());
     }
 
     [Fact]

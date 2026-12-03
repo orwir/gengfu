@@ -462,6 +462,7 @@ internal partial class SettingsView : UserControl
         foreach (var row in _rows)
         {
             row.ShowWords();
+            row.ShowLeads();
         }
     }
 
