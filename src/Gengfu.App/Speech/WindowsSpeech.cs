@@ -153,7 +153,9 @@ internal static unsafe class WindowsSpeech
         }
     }
 
-    // Windows may have no default voice to give, such as when no voice is installed.
+    // Windows may have no default voice to give, such as when no voice is installed. Its default is the
+    // speech API's, the voice closest to Windows' language list, which may not be the one Windows'
+    // Settings › Speech › Choose a voice picks.
     private static string? DefaultVoiceId(IntPtr statics)
     {
         IntPtr voice;
