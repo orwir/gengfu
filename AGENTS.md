@@ -26,7 +26,7 @@ This repository's tasks run by the lifecycle kit's `task.md`, in `method/` of th
 
 - **Parts a decision can touch:** the clock, speech, TeamSpeak, settings, the UI and the release, as the `area/…` labels name them.
 - **Issues and pull requests:** a new issue takes the kit's `method/issue_template_task.md` or `issue_template_bug.md`, with one `type/…`, one `area/…` and one `priority/…` label; a pull request's body takes its `method/pr_template.md`.
-- **The board:** moving a card from Backlog to Ready, and the order within Ready, are the maintainer's triage call; on that call `lifecycle board <N>... Ready [--after <M>]` places the cards in the order given, never one at a time to the top, which reverses it.
+- **The board:** moving a card from Backlog to Todo, and the order within Todo, are the maintainer's triage call; on that call `lifecycle board <N>... Todo [--after <M>]` places the cards in the order given, never one at a time to the top, which reverses it.
 - **Steps this repository adds to a task:** a change to the main window, Settings or the app icon is drawn first in its design file ([design_language.md](docs/guides/design_language.md) § Screens), by the kit's `design_workflow.md`; a bug's root cause is confirmed from Gengfu's log (`gengfu.log` in its folder), Velopack's log for an install or an update ([release.md](docs/guides/release.md)), a live check on a real or local TeamSpeak server, a failing test, or the player's report.
 
 ### Definition of Done
